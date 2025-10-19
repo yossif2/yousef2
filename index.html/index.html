@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>المتاهة: 30 مرحلة</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Tajawal', 'Segoe UI', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+            overflow: hidden;
+        }
+        
+        #homeScreen,
+        #gameScreen,
+        #honorScreen {
+            text-align: center;
+            background: rgba(0, 0, 0, 0.85);
+            padding: 2.5rem;
+            border-radius: 28px;
+            max-width: 90%;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.7);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+        
+        #gameScreen,
+        #honorScreen {
+            display: none;
+            width: 100%;
+            max-width: 380px;
+        }
+        
+        .logo {
+            font-size: 2.6rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(to right, #ff758c, #4dccbd);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 12px rgba(255, 117, 140, 0.4);
+        }
+        
+        .tagline {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            color: #d0e1ff;
+            line-height: 1.5;
+        }
+        
+        .btn {
+            padding: 14px 40px;
+            font-size: 1.3rem;
+            background: linear-gradient(to right, #4dccbd, #2a9d8f);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 6px 20px rgba(77, 204, 189, 0.6);
+            transition: all 0.3s ease;
+        }
+        
+        .btn:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 8px 25px rgba(77, 204, 189, 0.8);
+        }
+        
+        .credit {
+            margin-top: 25px;
+            font-style: italic;
+            color: #aaa;
+            font-size: 0.95rem;
+        }
+        
+        .level-display {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: #ffcc00;
+            font-weight: bold;
+        }
+        
+        #mazeContainer {
+            display: grid;
+            gap: 2px;
+            background: #0d1b2a;
+            padding: 12px;
+            border-radius: 16px;
+            margin: 0 auto 15px;
+            max-width: 320px;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.5);
+        }
+        
+        .cell {
+            width: 22px;
+            height: 22px;
+            border-radius: 3px;
+            transition: all 0.2s ease;
+        }
+        
+        .wall {
+            background: #3e5c76;
+        }
+        
+        .path {
+            background: #1b263b;
+        }
+        
+        .player {
+            background: radial-gradient(circle, #ff758c, #d9465a);
+            box-shadow: 0 0 10px #ff758c;
+        }
+        
+        .goal {
+            background: radial-gradient(circle, #4dccbd, #2a9d8f);
+            box-shadow: 0 0 10px #4dccbd;
+        }
+        
+        .mobile-controls {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 15px;
+        }
+        
+        .mobile-controls>div {
+            display: flex;
+            gap: 14px;
+        }
+        
+        .mobile-controls button {
+            width: 65px;
+            height: 65px;
+            font-size: 1.5rem;
+            background: rgba(77, 204, 189, 0.15);
+            color: white;
+            border: 2px solid #4dccbd;
+            border-radius: 50%;
+            cursor: pointer;
+            backdrop-filter: blur(5px);
+            transition: all 0.2s;
+        }
+        
+        .mobile-controls button:active {
+            transform: scale(0.9);
+            background: rgba(77, 204, 189, 0.35);
+        }
+        
+        #skipBtn {
+            display: none;
+            padding: 10px 25px;
+            font-size: 1.1rem;
+            background: linear-gradient(to right, #ff5252, #d32f2f);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        /* شاشة التهنئة للمصمم */
+        
+        #honorScreen {
+            background: linear-gradient(135deg, #1a1a2e, #0f3460, #16213e);
+            color: white;
+            padding: 2.5rem;
+            border-radius: 28px;
+            text-align: center;
+            max-width: 90%;
+            box-shadow: 0 0 40px rgba(255, 204, 0, 0.5);
+        }
+        
+        .honor-title {
+            font-size: 2.2rem;
+            margin-bottom: 1.2rem;
+            color: #ffcc00;
+            text-shadow: 0 0 15px rgba(255, 204, 0, 0.7);
+        }
+        
+        .honor-text {
+            font-size: 1.4rem;
+            margin-bottom: 2rem;
+            line-height: 1.6;
+            color: #e0e0ff;
+        }
+        
+        .designer-name {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #ff758c;
+            margin: 15px 0;
+            text-shadow: 0 0 10px rgba(255, 117, 140, 0.6);
+        }
+        /* رسالة التشجيع بعد كل مرحلة */
+        
+        #congrats {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 100;
+            transition: opacity 0.4s ease;
+        }
+        
+        #congrats.show {
+            opacity: 1;
+            pointer-events: all;
+        }
+        
+        .congrats-content {
+            background: linear-gradient(135deg, #1a1a2e, #0f3460);
+            padding: 2rem 2.5rem;
+            border-radius: 24px;
+            text-align: center;
+            max-width: 85%;
+            box-shadow: 0 0 30px rgba(77, 204, 189, 0.6);
+            transform: scale(0.8);
+            animation: popIn 0.5s forwards 0.2s;
+        }
+        
+        @keyframes popIn {
+            to {
+                transform: scale(1);
+            }
+        }
+        
+        .congrats-text {
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+            color: #ffcc00;
+            line-height: 1.4;
+        }
+        
+        .next-btn {
+            padding: 12px 35px;
+            font-size: 1.2rem;
+            background: linear-gradient(to right, #ff758c, #ff7eb3);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+        }
+        
+        @media (min-width: 768px) {
+            .mobile-controls {
+                display: none;
+            }
+        }
+        
+        @media (max-width: 360px) {
+            .cell {
+                width: 20px;
+                height: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- الشاشة الرئيسية -->
+    <div id="homeScreen">
+        <div class="logo">🌀 المتاهة: 30 تحدٍّ</div>
+        <p class="tagline">أول 10 مراحل سهلة... ثم التحدي!<br>إذا علقت، اضغط "تخطي" بعد 20 ثانية!</p>
+        <button class="btn" onclick="startGame()">ابدأ اللعب الآن</button>
+        <p class="credit">تم تصميم اللعبة بواسطة المبرمج يوسف إبراهيم</p>
+    </div>
+
+    <!-- شاشة اللعبة -->
+    <div id="gameScreen">
+        <div class="level-display">المرحلة: <span id="levelNum">1</span></div>
+        <div id="mazeContainer"></div>
+        <button id="skipBtn" onclick="skipLevel()">تخطي المرحلة</button>
+        <div class="mobile-controls">
+            <button id="up">↑</button>
+            <div>
+                <button id="left">←</button>
+                <button id="down">↓</button>
+                <button id="right">→</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- شاشة التهنئة للمصمم (كل 5 مراحل) -->
+    <div id="honorScreen">
+        <div class="honor-title">🎉 تهانينا! 🎉</div>
+        <div class="honor-text">
+            لقد أكملت <span id="honorLevel">5</span> مراحل بنجاح!<br> حان الوقت لتشكر من صنع لك هذا التحدي الممتع...
+        </div>
+        <div class="designer-name">البرمجة يوسف إبراهيم</div>
+        <p style="color:#aaa; margin-bottom:25px;">مبدع، مصمم، ومحب للتحديات!</p>
+        <button class="btn" onclick="continueFromHonor()">شكرًا لك! 🙏</button>
+    </div>
+
+    <!-- رسالة التشجيع بعد كل مرحلة -->
+    <div id="congrats">
+        <div class="congrats-content">
+            <div class="congrats-text" id="congratsText">أحسنت!</div>
+            <button class="next-btn" onclick="nextLevel()">المرحلة التالية</button>
+        </div>
+    </div>
+
+    <script>
+        const levels = [
+            // المراحل 1-10: سهلة
+            ["######", "#P  G#", "######"],
+            ["#######", "#P   G#", "#######"],
+            ["########", "#P     #", "#      #", "#     G#", "########"],
+            ["########", "#P#    #", "# #    #", "#    G #", "########"],
+            ["########", "#P     #", "# #### #", "#    # #", "#    #G#", "########"],
+            ["########", "#P#    #", "# # ###", "# #   #", "#   # G#", "########"],
+            ["########", "#P     #", "# #####", "# #   #", "# #  G#", "########"],
+            ["########", "#P#    #", "# ### #", "# # # #", "# #  G#", "########"],
+            ["########", "#P     #", "# #####", "# #   #", "#   # #", "#   #G#", "########"],
+            ["########", "#P#    #", "# # ###", "#   # #", "# ### #", "#    G#", "########"],
+            // المراحل 11-30: صعوبة متزايدة
+            ["##########", "#P#      #", "# # #### #", "#   #    #", "#####    #", "#   #    #", "# # # ## #", "# #      #", "#       G#", "##########"],
+            ["############", "#P         #", "# ##### ### #", "# #   # #   #", "# # # # # # #", "#   #   # # #", "### ##### # #", "#     #   # #", "# ### # ### #", "#     #    G#", "############"],
+            ["############", "#P#        #", "# # ########", "# #        #", "# ######## #", "#          #", "###### #####", "#      #   #", "# ###### # #", "#        #G#", "############"],
+            ["##############", "#P           #", "## ######### #", "#  #       # #", "# ## ##### # #", "#    #   # # #", "###### # # # #", "#      # # # #", "# ###### # # #", "#        # #G#", "##############"],
+            ["################", "#P              #", "# ############## #", "#                #", "# ######    #### #", "#      #    #    #", "# #### # #### ###", "# #    #        #", "# # ########## # #", "# #            #G#", "################"],
+            ["################", "##P#############", "#              #", "# ############ #", "# #          # #", "# # ######## # #", "# # #      # # #", "# # # #### # # #", "# # #    # # # #", "# # ###### # # #", "# #        # # #", "# ########## # #", "#            #G#", "################"],
+            ["##################", "#P#               #", "# # ############### #", "#   #             #", "##### ########### #", "#   # #           #", "# # # # ######### #", "# #   #         # #", "# ##### ####### # #", "# #     #     # # #", "# # ##### ##### # #", "# #       #   # #G#", "##################"],
+            ["####################", "#P#                 #", "# # ################# #", "#   #               #", "##### ############# #", "#   # #             #", "# # # # ########### #", "# #   #           # #", "# ##### ######### # #", "# #     #       # # #", "# # ##### ##### # # #", "# # #   #   #   # #G#", "# # # ### ### ### # #", "####################"],
+            ["######################", "#P#                   #", "# # ################### #", "#   #                 #", "##### ############### #", "#   # #               #", "# # # # ############# #", "# #   #             # #", "# ##### ########### # #", "# #     #         # # #", "# # ##### ####### # # #", "# # #   #   #   # # #G#", "# # # ### ### ### # # #", "######################"],
+            ["########################", "#P                      #", "# ###################### #", "# #                    #", "# # ################## #", "# # #                  #", "# # # ################ #", "# # # #              # #", "# # # # ############ # #", "# # # # #          # # #", "# # # # # ######## # # #", "# # # # #        # # #G#", "# # # # ########## # # #", "# # #              # # #", "# ################## # #", "########################"],
+            ["########################", "#P                      #", "# ###################### #", "# #                    #", "# # ################## #", "# # #                  #", "# # # ################ #", "# # # #              # #", "# # # # ############ # #", "# # # # #          # # #", "# # # # # ######## # # #", "# # # # # #      # # # #", "# # # # # # G  # # # # #", "# # # # # ###### # # # #", "# # # #          # # # #", "# # ################ # #", "########################"],
+            ["########################", "#P                      #", "# ###################### #", "# #                    #", "# # ################## #", "# # #                  #", "# # # ################ #", "# # # #              # #", "# # # # ############ # #", "# # # # #          # # #", "# # # # # ######## # # #", "# # # # # #      # # # #", "# # # # # # #### # # # #", "# # # # # # G  # # # # #", "# # # # # ###### # # # #", "# # # #          # # # #", "# # ################ # #", "########################"],
+            ["########################", "#P                      #", "# ###################### #", "# #                    #", "# # ################## #", "# # #                  #", "# # # ################ #", "# # # #              # #", "# # # # ############ # #", "# # # # #          # # #", "# # # # # ######## # # #", "# # # # # #      # # # #", "# # # # # # #### # # # #", "# # # # # # #  # # # # #", "# # # # # # # G# # # # #", "# # # # # # #### # # # #", "# # # # #        # # # #", "# # ################ # #", "########################"],
+            ["########################", "#P                      #", "# ###################### #", "# #                    #", "# # ################## #", "# # #                  #", "# # # ################ #", "# # # #              # #", "# # # # ############ # #", "# # # # #          # # #", "# # # # # ######## # # #", "# # # # # #      # # # #", "# # # # # # #### # # # #", "# # # # # # #  # # # # #", "# # # # # # # ## # # # #", "# # # # # # # G# # # # #", "# # # # # # #### # # # #", "# # # # #        # # # #", "# # ################ # #", "########################"],
+            ["########################", "#P                      #", "# ###################### #", "# #                    #", "# # ################## #", "# # #                  #", "# # # ################ #", "# # # #              # #", "# # # # ############ # #", "# # # # #          # # #", "# # # # # ######## # # #", "# # # # # #      # # # #", "# # # # # # #### # # # #", "# # # # # # #  # # # # #", "# # # # # # # ## # # # #", "# # # # # # # ## # # # #", "# # # # # # # G# # # # #", "# # # # # # #### # # # #", "# # # # #        # # # #", "# # ################ # #", "########################"]
+        ];
+
+        const encouragements = [
+            "أحسنت! 🌟", "رائع جدًا! 🔥", "واو! ذكاؤك يلمع! 💡", "أنت تتحسن بسرعة! ⚡",
+            "مذهل! 💫", "لا تتوقف! 🚀", "أسطوري! 🏆", "أنت كالنمر في المتاهة! 🐯",
+            "عبقري! 🎯", "استمر! أنت مذهل! 💪", "لا تصدق! مرحلة أخرى! 😲",
+            "أنت الأفضل! 👑", "ما أسرعك! ⏩", "عقل من ذهب! 🧠✨", "تستحق جائزة! 🏅",
+            "أنت تكتب التاريخ! 📜", "لا شيء يوقفك! 🛡️", "أسطورة حقيقية! 🌌",
+            "أحسنت التفكير! 🤓", "مستوى خارق! 💥", "أنت كالساحر! 🧙‍♂️",
+            "ما هذا الذكاء؟! 🤯", "أنت تفوق التوقعات! 📈", "لا مثيل لك! 🌈",
+            "أنت تصنع المعجزات! ✨", "واو! مرحلة 26؟! 🤩", "27؟! أنت خارق! 💫",
+            "28؟! لا أصدق عيني! 👀", "29؟! أنت أسطورة العصر! 🏛️",
+            "مبروك! لقد أنهيت التحدي الأسطوري! 🎉🏆"
+        ];
+
+        let currentLevel = 0;
+        let player = {
+            x: 0,
+            y: 0
+        };
+        let goal = {
+            x: 0,
+            y: 0
+        };
+        let grid = [];
+        let timer = null;
+
+        function parseLevel(data) {
+            grid = data.map(row => row.split(''));
+            for (let y = 0; y < grid.length; y++) {
+                for (let x = 0; x < grid[y].length; x++) {
+                    if (grid[y][x] === 'P') player = {
+                        x,
+                        y
+                    };
+                    else if (grid[y][x] === 'G') goal = {
+                        x,
+                        y
+                    };
+                }
+            }
+        }
+
+        function render() {
+            const container = document.getElementById('mazeContainer');
+            const cols = grid[0].length;
+            container.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+            container.innerHTML = '';
+
+            grid.forEach(row => {
+                row.forEach(cell => {
+                    const div = document.createElement('div');
+                    div.className = 'cell';
+                    if (cell === '#') div.classList.add('wall');
+                    else if (cell === 'P') div.classList.add('player');
+                    else if (cell === 'G') div.classList.add('goal');
+                    else div.classList.add('path');
+                    container.appendChild(div);
+                });
+            });
+
+            document.getElementById('levelNum').textContent = currentLevel + 1;
+        }
+
+        function startTimer() {
+            if (timer) clearInterval(timer);
+            document.getElementById('skipBtn').style.display = 'none';
+            timer = setTimeout(() => {
+                document.getElementById('skipBtn').style.display = 'inline-block';
+            }, 20000); // 20 ثانية
+        }
+
+        function move(dx, dy) {
+            const nx = player.x + dx;
+            const ny = player.y + dy;
+
+            if (
+                nx >= 0 && ny >= 0 &&
+                ny < grid.length && nx < grid[0].length &&
+                grid[ny][nx] !== '#'
+            ) {
+                grid[player.y][player.x] = ' ';
+                grid[ny][nx] = 'P';
+                player = {
+                    x: nx,
+                    y: ny
+                };
+                render();
+                if (nx === goal.x && ny === goal.y) {
+                    if (timer) clearInterval(timer);
+                    showCongrats();
+                }
+            }
+        }
+
+        function showCongrats() {
+            document.getElementById('congratsText').textContent = encouragements[currentLevel] || "أحسنت!";
+            document.getElementById('congrats').classList.add('show');
+        }
+
+        function nextLevel() {
+            document.getElementById('congrats').classList.remove('show');
+            proceedToNextLevel();
+        }
+
+        function skipLevel() {
+            if (timer) clearInterval(timer);
+            document.getElementById('skipBtn').style.display = 'none';
+            proceedToNextLevel();
+        }
+
+        function proceedToNextLevel() {
+            if ((currentLevel + 1) % 5 === 0) {
+                // كل 5 مراحل: شاشة تهنئة للمصمم
+                document.getElementById('honorLevel').textContent = currentLevel + 1;
+                showHonorScreen();
+            } else {
+                if (currentLevel < levels.length - 1) {
+                    currentLevel++;
+                    parseLevel(levels[currentLevel]);
+                    render();
+                    startTimer();
+                } else {
+                    alert('🎉 مبروك! أنهيت جميع المراحل!');
+                    currentLevel = 0;
+                    parseLevel(levels[0]);
+                    render();
+                    startTimer();
+                }
+            }
+        }
+
+        function showHonorScreen() {
+            document.getElementById('homeScreen').style.display = 'none';
+            document.getElementById('gameScreen').style.display = 'none';
+            document.getElementById('honorScreen').style.display = 'block';
+            document.getElementById('honorScreen').style.opacity = '0';
+            document.getElementById('honorScreen').style.transform = 'scale(0.9)';
+            setTimeout(() => {
+                document.getElementById('honorScreen').style.opacity = '1';
+                document.getElementById('honorScreen').style.transform = 'scale(1)';
+            }, 50);
+        }
+
+        function continueFromHonor() {
+            document.getElementById('honorScreen').style.opacity = '0';
+            document.getElementById('honorScreen').style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                document.getElementById('honorScreen').style.display = 'none';
+                document.getElementById('gameScreen').style.display = 'block';
+                document.getElementById('gameScreen').style.opacity = '0';
+                document.getElementById('gameScreen').style.transform = 'scale(1.05)';
+                setTimeout(() => {
+                    document.getElementById('gameScreen').style.opacity = '1';
+                    document.getElementById('gameScreen').style.transform = 'scale(1)';
+                }, 50);
+                if (currentLevel < levels.length - 1) {
+                    currentLevel++;
+                    parseLevel(levels[currentLevel]);
+                    render();
+                    startTimer();
+                } else {
+                    alert('🎉 مبروك! أنهيت جميع المراحل!');
+                    currentLevel = 0;
+                    parseLevel(levels[0]);
+                    render();
+                    startTimer();
+                }
+            }, 400);
+        }
+
+        function startGame() {
+            const home = document.getElementById('homeScreen');
+            const game = document.getElementById('gameScreen');
+            home.style.opacity = '0';
+            home.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                home.style.display = 'none';
+                game.style.display = 'block';
+                game.style.opacity = '0';
+                game.style.transform = 'scale(1.05)';
+                setTimeout(() => {
+                    game.style.opacity = '1';
+                    game.style.transform = 'scale(1)';
+                }, 50);
+                currentLevel = 0;
+                parseLevel(levels[0]);
+                render();
+                startTimer();
+            }, 600);
+        }
+
+        // ربط الأزرار
+        document.getElementById('up').addEventListener('click', () => move(0, -1));
+        document.getElementById('down').addEventListener('click', () => move(0, 1));
+        document.getElementById('left').addEventListener('click', () => move(-1, 0));
+        document.getElementById('right').addEventListener('click', () => move(1, 0));
+
+        ['up', 'down', 'left', 'right'].forEach(id => {
+            document.getElementById(id).addEventListener('touchstart', e => {
+                e.preventDefault();
+                const dir = {
+                    up: [0, -1],
+                    down: [0, 1],
+                    left: [-1, 0],
+                    right: [1, 0]
+                };
+                move(...dir[id]);
+            });
+        });
+
+        window.addEventListener('keydown', e => {
+            if (document.getElementById('gameScreen').style.display !== 'block') return;
+            if (e.key === 'ArrowUp') move(0, -1);
+            if (e.key === 'ArrowDown') move(0, 1);
+            if (e.key === 'ArrowLeft') move(-1, 0);
+            if (e.key === 'ArrowRight') move(1, 0);
+        });
+    </script>
+</body>
+
+</html>
